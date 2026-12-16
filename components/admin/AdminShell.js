@@ -5,15 +5,17 @@ import BackButton from "../BackButton";
 import LogoutButton from "../LogoutButton";
 import { connectDB } from "@/lib/db";
 import Clinic from "@/models/Clinic";
+import Store from "@/models/Store";
 import VaccinationRecord from "@/models/VaccinationRecord";
 
 export async function pendingCounts() {
   await connectDB();
-  const [clinics, vaccinations] = await Promise.all([
+  const [clinics, stores, vaccinations] = await Promise.all([
     Clinic.countDocuments({ status: "pending" }),
+    Store.countDocuments({ status: "pending" }),
     VaccinationRecord.countDocuments({ status: "pending" }),
   ]);
-  return { clinics, vaccinations, total: clinics + vaccinations };
+  return { clinics, stores, vaccinations, total: clinics + stores + vaccinations };
 }
 
 const NAV = [
