@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import Img from "@/components/Img";
+import DeleteButton from "@/components/DeleteButton";
 import { connectDB } from "@/lib/db";
 import { openLabel } from "@/lib/clinics";
 import { timeAgo } from "@/lib/format";
@@ -39,6 +40,7 @@ export default async function AdminClinics() {
                 <span className={`status ${c.status === "verified" ? "ok" : c.status === "pending" ? "pending" : "bad"}`}>{c.status[0].toUpperCase() + c.status.slice(1)}</span>
               </div>
               {c.status === "rejected" && c.rejectionReason && <div className="reason">Reason: {c.rejectionReason}</div>}
+              <div className="card-acts"><DeleteButton url={`/api/clinics/${c._id}`} confirmText={`Delete "${c.name}"? It will be removed from the map. This can't be undone.`} /></div>
             </div>
           </div>
         ))}

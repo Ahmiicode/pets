@@ -133,3 +133,8 @@
     .m-nav .badge{margin-left:6px; background:var(--coral); color:#fff; font-size:10.5px; padding:1px 7px; border-radius:999px;}
   }
 }
+.pg-admin .btn-delete{background:none; border:1px solid #E5C2BB; color:#C0493A; font-size:12px; font-weight:700; padding:5px 11px; border-radius:8px;}
+.pg-admin .btn-delete:hover{background:var(--card-rose);}
+.pg-admin .btn-delete:disabled{opacity:.6;}
+.pg-admin .clinic-form textarea{width:100%; border:1.5px solid var(--line); background:var(--cream); border-radius:10px; padding:11px 14px; font-size:14px; font-family:inherit;}
+.pg-admin .c-card .card-acts{display:flex; justify-content:flex-end; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap;}

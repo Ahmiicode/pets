@@ -4,10 +4,10 @@ import { cloudinaryConfigured, uploadBuffer } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 
-const LIMITS = { pet: 5, clinic: 5, certificate: 10 }; // MB
+const LIMITS = { pet: 5, clinic: 5, store: 5, product: 5, certificate: 10 }; // MB
 const IMAGE = ["image/jpeg", "image/png", "image/webp"];
 
-// multipart: file + kind ("pet" | "certificate" | "clinic")
+// multipart: file + kind ("pet" | "certificate" | "clinic" | "store" | "product")
 export async function POST(req) {
   const { error, status } = await apiUser();
   if (error) return fail(error, status);

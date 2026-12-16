@@ -1,6 +1,6 @@
 import Link from "next/link";
 import "@/app/styles/admin.css";
-import { PawMark, IconGrid, IconCheckCircle, IconUsers, IconPinDot, IconChat, IconGear } from "../icons";
+import { PawMark, IconGrid, IconCheckCircle, IconUsers, IconPinDot, IconChat, IconGear, IconPaw } from "../icons";
 import BackButton from "../BackButton";
 import LogoutButton from "../LogoutButton";
 import { connectDB } from "@/lib/db";
@@ -24,6 +24,7 @@ const NAV = [
       { key: "verification", href: "/admin/verification", label: "Verification queue", Icon: IconCheckCircle, badge: true },
       { key: "users", href: "/admin/users", label: "Users & pets", Icon: IconUsers },
       { key: "clinics", href: "/admin/clinics", label: "Clinics", Icon: IconPinDot },
+      { key: "stores", href: "/admin/stores", label: "Stores", Icon: IconPaw },
       { key: "logs", href: "/admin/chat-logs", label: "Chatbot logs", Icon: IconChat },
     ],
   },

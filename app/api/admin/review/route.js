@@ -3,15 +3,16 @@ import { apiUser } from "@/lib/auth";
 import { ok, fail, readJson, clean } from "@/lib/api";
 import { isObjectId } from "@/lib/format";
 import Clinic from "@/models/Clinic";
+import Store from "@/models/Store";
 import VaccinationRecord from "@/models/VaccinationRecord";
 
-// POST { type: "clinic" | "vaccination", id, action: "approve" | "reject", reason? }
+// POST { type: "clinic" | "store" | "vaccination", id, action: "approve" | "reject", reason? }
 export async function POST(req) {
   const { user, error, status } = await apiUser({ admin: true });
   if (error) return fail(error, status);
   const b = await readJson(req);
   if (!b || !isObjectId(b.id)) return fail("Invalid request.");
-  const Model = b.type === "clinic" ? Clinic : b.type === "vaccination" ? VaccinationRecord : null;
+  const Model = { clinic: Clinic, store: Store, vaccination: VaccinationRecord }[b.type] || null;
   if (!Model) return fail("Unknown item type.");
   if (!["approve", "reject"].includes(b.action)) return fail("Unknown action.");
 

@@ -16,6 +16,7 @@ export default async function SiteHeader({ active, variant = "full" }) {
     { href: "/", label: "Home", key: "home" },
     { href: "/services", label: "Services", key: "services" },
     { href: "/clinics", label: "Clinics", key: "clinics" },
+    { href: "/stores", label: "Stores", key: "stores" },
     { href: "/chat", label: "AI chat", key: "chat" },
     { href: "/#how", label: "How it works" },
     { href: "/#about", label: "About" },
