@@ -6,18 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node --env-file=.env.local scripts/seed.js",
+    "create-admin": "node --env-file=.env.local scripts/create-admin.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.12.0",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4",
+    "mongoose": "^9.13.6",
     "next": "16.5.2",
+    "nodemailer": "^10.6.7",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "babel-plugin-react-compiler": "1.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3"
-  }
+  },
+  "type": "module"
 }

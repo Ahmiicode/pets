@@ -1,0 +1,25 @@
+import { connectDB } from "@/lib/db";
+import { apiUser } from "@/lib/auth";
+import { ok, fail, readJson } from "@/lib/api";
+import { petFields } from "@/lib/pets";
+import Pet from "@/models/Pet";
+
+export async function GET() {
+  const { user, error, status } = await apiUser();
+  if (error) return fail(error, status);
+  await connectDB();
+  const pets = await Pet.find({ ownerId: user.id }).sort({ createdAt: 1 }).lean();
+  return ok({ pets });
+}
+
+export async function POST(req) {
+  const { user, error, status } = await apiUser();
+  if (error) return fail(error, status);
+  const b = await readJson(req);
+  if (!b) return fail("Invalid request.");
+  const f = petFields(b);
+  if (!f.name) return fail("Please give your pet a name.");
+  await connectDB();
+  const pet = await Pet.create({ ...f, ownerId: user.id });
+  return ok({ pet, redirect: `/dashboard?pet=${pet._id}` }, 201);
+}

@@ -1,26 +1,22 @@
 @import "tailwindcss";
+@import "./styles/base.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Expose the PawPoint palette + fonts to Tailwind utilities (bg-teal, text-ink, font-display, ...) */
+@theme {
+  --color-teal: #0E8C8A;
+  --color-teal-dark: #0A6B69;
+  --color-teal-pale: #E3F3F1;
+  --color-coral: #E2673F;
+  --color-cream: #FBF7EF;
+  --color-sand: #F1EADA;
+  --color-ink: #231F1C;
+  --color-sub: #6E6459;
+  --color-line: #E7DFD0;
+  --color-card-rose: #F6E1DD;
+  --color-card-sky: #DCEBEE;
+  --color-card-mint: #DEEDE3;
+  --color-card-butter: #F7EBCE;
+  --color-card-peach: #F4E0CE;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }

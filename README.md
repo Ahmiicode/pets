@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# PawPoint
 
-## Getting Started
+Pet healthcare web app: digital vaccination certificates with QR verification, nearby open vet clinics on a map, an AI first-aid chatbot, reminders, and an admin panel with a verification workflow.
 
-First, run the development server:
+**Stack:** Next.js (App Router, JavaScript only) · MongoDB + Mongoose · Tailwind CSS v4 · JWT sessions (jose + bcryptjs) · Cloudinary uploads · Leaflet + OpenStreetMap · OpenAI-compatible chat API.
+
+## 1. Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # then fill in the values (see below)
+npm run seed                   # sample owners, pets, vaccination records, clinics, chat logs
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run seed -- --reset` wipes every PawPoint collection first. The seed is otherwise safe to re-run.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Where to get it |
+|---|---|---|
+| `MONGODB_URI` | yes | MongoDB Atlas → Connect → Drivers, or `mongodb://127.0.0.1:27017/pawpoint` locally |
+| `JWT_SECRET` | yes | any 32+ char random string: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `OPENAI_API_KEY` | for the chatbot | https://platform.openai.com/api-keys (or any OpenAI-compatible provider; also set `OPENAI_BASE_URL` / `OPENAI_MODEL`) |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | for uploads | Cloudinary dashboard → API Keys |
+| `NEXT_PUBLIC_APP_URL` | recommended | your public URL — baked into QR codes |
+| `CLINIC_TIMEZONE` | optional | IANA zone for open/closed (default `Asia/Karachi`) |
+| `GOOGLE_MAPS_API_KEY` | later | not used yet — see "Maps" |
 
-## Learn More
+Without `OPENAI_API_KEY` the chat still works for the safety-critical cases (emergency/toxin keywords get a built-in emergency/moderate response and clinic card); everything else answers "assistant unavailable". Without Cloudinary keys, uploads return a clear 503 and the forms still work without photos.
 
-To learn more about Next.js, take a look at the following resources:
+### Seeded accounts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@pawpoint.test` | `ChangeMe123!` (override with `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
+| Owner (Bruno's dashboard) | `demo@pawpoint.test` | `demo12345` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Change the admin password before deploying anywhere public. Admins can only be created by the seed script or directly in the database — public signup always creates `owner` accounts.
 
-## Deploy on Vercel
+### Photos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The original design referenced its photos as `/_blob/<hash>` URLs. All of them now go through `lib/images.js`; put your files in `public/images/` using these names (the original hash is noted in that file):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`dog.jpg`, `kitten.jpg`, `vet-cat.jpg`, `dog-vet.jpg`, `rabbit.png`, `macaw.png`, `dalmatian.png`
+
+Until a file exists the image hides itself and a sand/pastel placeholder shows.
+
+## 2. Structure
+
+```
+app/                 pages + route handlers (App Router)
+  page.js            Home            /services, /login, /signup, /profile/new, /dashboard, /chat
+  clinics/           public clinic map + clinic registration
+  verify/[petId]/    public QR-verification page (verified records only)
+  admin/             gated by requireAdmin() in app/admin/layout.js
+  api/               auth, pets, vaccinations, clinics, admin/review, upload, chat, waitlist
+  styles/            per-page CSS, ported verbatim from the design and scoped (.pg-home, .pg-admin, ...)
+components/          shared UI, forms, admin shell, chat, map
+models/              Mongoose: User, Pet, VaccinationRecord, Clinic, Reminder, ChatLog (+ Waitlist)
+lib/                 db, auth, triage (chat safety), clinics (open/closed), reminders, geo, ...
+scripts/seed.js
+```
+
+## 3. How the main pieces work
+
+- **Auth** — bcrypt-hashed passwords, HS256 JWT in an httpOnly cookie. Role is re-read from the database on every admin page/API call, so demoting an admin takes effect immediately.
+- **Verification workflow** — new clinics and vaccination records start `pending`. Only `verified` clinics appear on the map / in chatbot results; only `verified` vaccinations appear on the public QR page. Admin approves/rejects (rejection requires a reason) from `/admin/verification`.
+- **QR certificates** — each pet's dashboard shows a QR that points to `/verify/<petId>`.
+- **Reminders** — computed from `nextDueDate` of non-rejected records plus a yearly checkup, synced into the `Reminder` collection when the dashboard loads. *Nothing sends email/push yet* — the `sent` flag is there for when you add a cron/worker.
+- **Clinics open/closed** — from each clinic's weekly `hours` in `CLINIC_TIMEZONE`.
+- **Chatbot** — `/api/chat` sends the conversation to the LLM with the required system prompt and expects `{ reply, severity, needsClinic }` (the route additionally returns `clinic` and `chatLogId`). `lib/triage.js` enforces the safety rules server-side regardless of what the model says: emergency patterns (breathing trouble, poisoning, heavy bleeding, seizures, collapse, bloated abdomen…) are forced to *emergency*; chocolate/grapes/etc. to at least *moderate*; negations like "no difficulty breathing" are respected. Every conversation is saved to `ChatLog`.
+- **Maps** — Leaflet + OpenStreetMap, no key. To switch to Google Maps, replace `components/ClinicMap.js` only (it receives `clinics`, `selectedId`, `onSelect`, `me`).
+
+## 4. Production notes
+
+- Set `NEXT_PUBLIC_APP_URL` and a strong `JWT_SECRET`; serve over HTTPS (cookies are `secure` in production).
+- There is no rate limiting on login/signup/chat yet — add it before a public launch (the chat endpoint costs money per call).
+- The chatbot is a first-aid triage aid, not veterinary advice; have a vet/legal review of the prompt and disclaimers before launch.
