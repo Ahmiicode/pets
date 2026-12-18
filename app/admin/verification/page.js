@@ -6,7 +6,6 @@ import { connectDB } from "@/lib/db";
 import { timeAgo } from "@/lib/format";
 import { IMG } from "@/lib/images";
 import Clinic from "@/models/Clinic";
-import Store from "@/models/Store";
 import VaccinationRecord from "@/models/VaccinationRecord";
 
 export const metadata = { title: "Verification queue — PawPoint Admin" };
@@ -14,9 +13,8 @@ export const metadata = { title: "Verification queue — PawPoint Admin" };
 export default async function Verification({ searchParams }) {
   await connectDB();
   const filter = (await searchParams).type; // "clinic" | "certificate" | undefined
-  const [clinics, stores, vaccs] = await Promise.all([
+  const [clinics, vaccs] = await Promise.all([
     Clinic.find({ status: "pending" }).sort({ createdAt: -1 }).lean(),
-    Store.find({ status: "pending" }).sort({ createdAt: -1 }).lean(),
     VaccinationRecord.find({ status: "pending" }).sort({ createdAt: -1 }).populate({ path: "petId", select: "name species breed photoUrl ownerId", populate: { path: "ownerId", select: "name" } }).lean(),
   ]);
 
@@ -26,12 +24,6 @@ export default async function Verification({ searchParams }) {
       title: c.name, sub: c.address, thumb: c.photoUrl || IMG.vetCat,
       meta: `${c.documentUrl ? "Submitted business license & vet registration" : "No documents attached"} · ${timeAgo(c.createdAt)}`,
       docs: c.documentUrl,
-    })),
-    ...stores.map((x) => ({
-      type: "store", id: String(x._id), at: x.createdAt, kind: "New store",
-      title: x.name, sub: x.address, thumb: x.logoUrl || IMG.dog,
-      meta: `${x.description ? x.description.slice(0, 90) : "No description"} · ${timeAgo(x.createdAt)}`,
-      docs: "",
     })),
     ...vaccs.filter((r) => r.petId).map((r) => ({
       type: "vaccination", id: String(r._id), at: r.createdAt, kind: "Vaccination certificate",
@@ -44,21 +36,20 @@ export default async function Verification({ searchParams }) {
 
   const shown = items.filter((i) => !filter || i.type === (filter === "certificate" ? "vaccination" : filter));
   const count = (t) => items.filter((i) => i.type === t).length;
-  const nClinic = count("clinic"), nStore = count("store"), nCert = count("vaccination");
+  const nClinic = count("clinic"), nCert = count("vaccination");
 
   return (
     <AdminShell active="verification" back="/admin">
       <div className="top-row verif">
         <div>
           <h1 className="display">Verification queue</h1>
-          <div className="sub">New clinics, stores and vaccination certificates waiting on review.</div>
+          <div className="sub">New clinics and vaccination certificates waiting on review.</div>
         </div>
       </div>
 
       <div className="filter-row">
         <Link className={`filter${!filter ? " active" : ""}`} href="/admin/verification">All &middot; {items.length}</Link>
         <Link className={`filter${filter === "clinic" ? " active" : ""}`} href="/admin/verification?type=clinic">Clinics &middot; {nClinic}</Link>
-        <Link className={`filter${filter === "store" ? " active" : ""}`} href="/admin/verification?type=store">Stores &middot; {nStore}</Link>
         <Link className={`filter${filter === "certificate" ? " active" : ""}`} href="/admin/verification?type=certificate">Certificates &middot; {nCert}</Link>
       </div>
 

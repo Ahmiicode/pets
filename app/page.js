@@ -4,10 +4,12 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import NewsletterForm from "@/components/NewsletterForm";
 import Img from "@/components/Img";
+import HomeDirectory from "@/components/directory/HomeDirectory";
+import "./styles/directory.css";
 import { IMG } from "@/lib/images";
 import { IconSyringe, IconSyringeTicks, IconPinDot, IconChat, IconClock, IconUser, IconArrow } from "@/components/icons";
 
-export default function Home() {
+export default async function Home() {
   return (
     <div className="pg-home">
       <SiteHeader active="home" />
@@ -102,6 +104,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <HomeDirectory />
 
       <section id="how">
         <div className="wrap">

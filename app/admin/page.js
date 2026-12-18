@@ -24,7 +24,7 @@ export default async function AdminDashboard() {
 
   // Everything fires at once: Atlas costs ~75ms per round-trip, so waterfalls are what make this page slow.
   const recentRows = (async () => {
-    const users = await User.find({ role: "owner" }).sort({ createdAt: -1 }).limit(4).lean();
+    const users = await User.find({ role: "pet_owner" }).sort({ createdAt: -1 }).limit(4).lean();
     return Promise.all(users.map(async (u) => {
       const pet = await Pet.findOne({ ownerId: u._id }).sort({ createdAt: -1 }).lean();
       const recs = pet ? await VaccinationRecord.find({ petId: pet._id }).lean() : [];

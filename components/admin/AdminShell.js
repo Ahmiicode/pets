@@ -1,21 +1,36 @@
 import Link from "next/link";
 import "@/app/styles/admin.css";
-import { PawMark, IconGrid, IconCheckCircle, IconUsers, IconPinDot, IconChat, IconGear, IconPaw } from "../icons";
+import "@/app/styles/directory.css";
+import { PawMark, IconGrid, IconCheckCircle, IconUsers, IconPinDot, IconChat, IconGear, IconPaw, IconSyringe } from "../icons";
 import BackButton from "../BackButton";
 import LogoutButton from "../LogoutButton";
 import { connectDB } from "@/lib/db";
 import Clinic from "@/models/Clinic";
-import Store from "@/models/Store";
+import VetProfile from "@/models/VetProfile";
+import ShopProfile from "@/models/ShopProfile";
+import User from "@/models/User";
+import Pet from "@/models/Pet";
 import VaccinationRecord from "@/models/VaccinationRecord";
+
+// Pending accounts that have actually submitted a profile (those are the ones an admin can act on).
+const pendingProfiles = (role, Profile) =>
+  User.aggregate([
+    { $match: { role, approvalStatus: "pending" } },
+    { $lookup: { from: Profile.collection.name, localField: "_id", foreignField: "user", as: "p" } },
+    { $match: { "p.0": { $exists: true } } },
+    { $count: "n" },
+  ]).then((r) => r[0]?.n || 0);
 
 export async function pendingCounts() {
   await connectDB();
-  const [clinics, stores, vaccinations] = await Promise.all([
+  const [clinics, vaccinations, vets, shops, pets] = await Promise.all([
     Clinic.countDocuments({ status: "pending" }),
-    Store.countDocuments({ status: "pending" }),
     VaccinationRecord.countDocuments({ status: "pending" }),
+    pendingProfiles("vet", VetProfile),
+    pendingProfiles("shop", ShopProfile),
+    Pet.countDocuments({ listedForMatch: true, approvalStatus: "pending" }),
   ]);
-  return { clinics, stores, vaccinations, total: clinics + stores + vaccinations };
+  return { clinics, vaccinations, vets, shops, pets, total: clinics + vaccinations };
 }
 
 const NAV = [
@@ -23,17 +38,19 @@ const NAV = [
   {
     group: "Manage",
     items: [
-      { key: "verification", href: "/admin/verification", label: "Verification queue", Icon: IconCheckCircle, badge: true },
+      { key: "verification", href: "/admin/verification", label: "Verification queue", Icon: IconCheckCircle, count: "total" },
+      { key: "vets", href: "/admin/vets", label: "Vets", Icon: IconPinDot, count: "vets" },
+      { key: "shops", href: "/admin/shops", label: "Shops", Icon: IconPaw, count: "shops" },
+      { key: "pets", href: "/admin/pets", label: "Find a Match", Icon: IconSyringe, count: "pets" },
       { key: "users", href: "/admin/users", label: "Users & pets", Icon: IconUsers },
       { key: "clinics", href: "/admin/clinics", label: "Clinics", Icon: IconPinDot },
-      { key: "stores", href: "/admin/stores", label: "Stores", Icon: IconPaw },
       { key: "logs", href: "/admin/chat-logs", label: "Chatbot logs", Icon: IconChat },
     ],
   },
 ];
 
 export default async function AdminShell({ active, back, children }) {
-  const { total } = await pendingCounts();
+  const counts = await pendingCounts();
   return (
     <div className="pg-admin">
       <div className="shell">
@@ -45,11 +62,11 @@ export default async function AdminShell({ active, back, children }) {
           {NAV.map((g) => (
             <div key={g.group}>
               <div className="nav-grp">{g.group}</div>
-              {g.items.map(({ key, href, label, Icon, badge }) => (
+              {g.items.map(({ key, href, label, Icon, count }) => (
                 <Link key={key} className={`nav-link${active === key ? " active" : ""}`} href={href}>
                   <Icon size={16} />
                   {label}
-                  {badge && total > 0 && <span className="badge">{total}</span>}
+                  {count && counts[count] > 0 && <span className="badge">{counts[count]}</span>}
                 </Link>
               ))}
             </div>
@@ -60,8 +77,8 @@ export default async function AdminShell({ active, back, children }) {
         </aside>
         <div style={{ flex: 1, minWidth: 0 }}>
           <nav className="m-nav" aria-label="Admin">
-            {NAV.flatMap((g) => g.items).map(({ key, href, label, badge }) => (
-              <Link key={key} href={href} className={active === key ? "active" : ""}>{label}{badge && total > 0 && <span className="badge">{total}</span>}</Link>
+            {NAV.flatMap((g) => g.items).map(({ key, href, label, count }) => (
+              <Link key={key} href={href} className={active === key ? "active" : ""}>{label}{count && counts[count] > 0 && <span className="badge">{counts[count]}</span>}</Link>
             ))}
             <LogoutButton className="">Log out</LogoutButton>
           </nav>

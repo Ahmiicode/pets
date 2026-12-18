@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { apiUser } from "@/lib/auth";
 import { ok, fail, readJson } from "@/lib/api";
-import { petFields } from "@/lib/pets";
+import { petFields, applyMatch } from "@/lib/pets";
 import Pet from "@/models/Pet";
 
 export async function GET() {
@@ -20,6 +20,9 @@ export async function POST(req) {
   const f = petFields(b);
   if (!f.name) return fail("Please give your pet a name.");
   await connectDB();
-  const pet = await Pet.create({ ...f, ownerId: user.id });
+  if (user.role !== "pet_owner" && user.role !== "admin") return fail("Only pet owner accounts can add pets.", 403);
+  const pet = new Pet({ ...f, ownerId: user.id });
+  applyMatch(pet, b, { name: pet.name, photoUrl: pet.photoUrl });
+  await pet.save();
   return ok({ pet, redirect: `/dashboard?pet=${pet._id}` }, 201);
 }

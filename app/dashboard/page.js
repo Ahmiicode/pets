@@ -8,7 +8,7 @@ import LogoutButton from "@/components/LogoutButton";
 import DeletePetButton from "@/components/DeletePetButton";
 import VaccinationForm from "@/components/forms/VaccinationForm";
 import { IconSyringe, IconPinDot, IconChat, IconClockSolo, IconUser, IconMenu, IconQR, IconPin } from "@/components/icons";
-import { requireUser } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { getReminders } from "@/lib/reminders";
@@ -27,7 +27,7 @@ const STATUS_COPY = {
 };
 
 export default async function Dashboard({ searchParams }) {
-  const user = await requireUser();
+  const user = await requireOwner();
   await connectDB();
   const pets = await Pet.find({ ownerId: user.id }).sort({ createdAt: 1 }).lean();
   if (!pets.length) redirect("/profile/new");

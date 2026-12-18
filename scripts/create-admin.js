@@ -24,6 +24,7 @@ const passwordHash = await bcrypt.hash(password, 12);
 const existing = await User.findOne({ email });
 if (existing) {
   existing.role = "admin";
+  existing.approvalStatus = "approved";
   existing.emailVerified = true;
   existing.passwordHash = passwordHash;
   existing.verifyTokenHash = undefined;
@@ -31,7 +32,7 @@ if (existing) {
   await existing.save();
   console.log(`Updated existing account -> admin: ${email}`);
 } else {
-  await User.create({ name, email, passwordHash, role: "admin", emailVerified: true });
+  await User.create({ name, email, passwordHash, role: "admin", approvalStatus: "approved", emailVerified: true });
   console.log(`Created admin account: ${email}`);
 }
 await mongoose.disconnect();

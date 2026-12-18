@@ -12,6 +12,14 @@ const PetSchema = new mongoose.Schema(
     weight: { type: String, trim: true, default: "" },
     photoUrl: { type: String, default: "" },
     notes: { type: String, trim: true, default: "" },
+    // "Find a Match" listing. Nothing is public until an admin sets approvalStatus to "approved".
+    location: { type: String, trim: true, default: "" },
+    latitude: { type: Number },
+    longitude: { type: Number },
+    listedForMatch: { type: Boolean, default: false, index: true },
+    matchType: { type: String, enum: ["breeding", "playdate", "both"] },
+    approvalStatus: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    rejectionReason: { type: String, default: "" },
   },
   { timestamps: true }
 );

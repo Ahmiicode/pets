@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { apiUser } from "@/lib/auth";
 import { ok, fail, readJson } from "@/lib/api";
-import { petFields, ownedPet } from "@/lib/pets";
+import { petFields, ownedPet, applyMatch } from "@/lib/pets";
 import Pet from "@/models/Pet";
 import VaccinationRecord from "@/models/VaccinationRecord";
 import Reminder from "@/models/Reminder";
@@ -24,7 +24,9 @@ export async function PUT(req, { params }) {
   const f = petFields(b);
   if (!f.name) return fail("Please give your pet a name.");
   if (!b.photoUrl) delete f.photoUrl; // keep the old photo unless a new one was uploaded
+  const prev = { name: pet.name, photoUrl: pet.photoUrl };
   pet.set(f);
+  applyMatch(pet, b, prev);
   await pet.save();
   return ok({ pet, redirect: `/dashboard?pet=${pet._id}` });
 }

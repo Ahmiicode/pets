@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import MobileNav from "./MobileNav";
 import { getSession } from "@/lib/auth";
+import { homeFor } from "@/lib/roles";
 
 // variant "full" = nav + CTA (Home, Services, Clinics). variant "logo" = logo only (auth / profile / chat).
 export default async function SiteHeader({ active, variant = "full" }) {
@@ -10,16 +11,16 @@ export default async function SiteHeader({ active, variant = "full" }) {
   }
   const session = await getSession();
   const cta = session
-    ? { href: session.role === "admin" ? "/admin" : "/dashboard", label: session.role === "admin" ? "Admin" : "Dashboard" }
+    ? { href: homeFor(session.role), label: { admin: "Admin", vet: "My clinic", shop: "My shop" }[session.role] || "Dashboard" }
     : { href: "/signup", label: "Get Started" };
   const links = [
     { href: "/", label: "Home", key: "home" },
-    { href: "/services", label: "Services", key: "services" },
+    { href: "/vets", label: "Vets", key: "vets" },
     { href: "/clinics", label: "Clinics", key: "clinics" },
-    { href: "/stores", label: "Stores", key: "stores" },
+    { href: "/shops", label: "Shops", key: "shops" },
+    { href: "/match", label: "Find a Match", key: "match" },
     { href: "/chat", label: "AI chat", key: "chat" },
-    { href: "/#how", label: "How it works" },
-    { href: "/#about", label: "About" },
+    { href: "/services", label: "Services", key: "services" },
   ];
   const mobile = session ? links : [...links, { href: "/login", label: "Log in" }];
   return (

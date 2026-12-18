@@ -12,6 +12,8 @@ export async function POST(req) {
   const lastName = clean(b.lastName, 60);
   const email = clean(b.email, 120).toLowerCase();
   const password = typeof b.password === "string" ? b.password : "";
+  // Admins are never created here. Vet and shop accounts start "pending" until an admin approves their profile.
+  const role = ["pet_owner", "vet", "shop"].includes(b.role) ? b.role : "pet_owner";
 
   if (!firstName) return fail("Please enter your first name.");
   if (!validEmail(email)) return fail("Please enter a valid email address.");
@@ -27,12 +29,12 @@ export async function POST(req) {
       : "This email is already registered but not verified yet. Check your inbox, or resend the link below.", 409);
   }
 
-  // Role is always "owner" here — admins are created with the seed script / directly in the DB.
   const user = await User.create({
     name: `${firstName} ${lastName}`.trim(),
     email,
     passwordHash: await hashPassword(password),
-    role: "owner",
+    role,
+    approvalStatus: role === "pet_owner" ? "approved" : "pending",
     emailVerified: false,
   });
 

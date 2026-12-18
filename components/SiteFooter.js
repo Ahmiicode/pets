@@ -16,7 +16,9 @@ export default async function SiteFooter() {
             <h5>Product</h5>
             <Link href="/services">Services</Link>
             <Link href="/clinics">Find a clinic</Link>
-            <Link href="/stores">Pet stores</Link>
+            <Link href="/vets">Verified vets</Link>
+            <Link href="/shops">Pet shops</Link>
+            <Link href="/match">Find a Match</Link>
             <Link href="/chat">AI first-aid chat</Link>
             <Link href="/#how">How it works</Link>
           </div>
@@ -24,8 +26,8 @@ export default async function SiteFooter() {
             <h5>Account</h5>
             {session ? <Link href="/dashboard">Dashboard</Link> : <><Link href="/login">Log in</Link><Link href="/signup">Create account</Link></>}
             <Link href="/profile/new">Add a pet</Link>
-            <Link href="/clinics/register">Register your clinic</Link>
-            <Link href="/stores/register">Open your store</Link>
+            <Link href="/signup?role=vet">Join as a vet</Link>
+            <Link href="/signup?role=shop">Open your shop</Link>
           </div>
           <div className="f-col">
             <h5>Company</h5>

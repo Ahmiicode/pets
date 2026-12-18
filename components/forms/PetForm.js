@@ -17,6 +17,11 @@ export default function PetForm({ pet }) {
     weight: pet?.weight || "",
     notes: pet?.notes || "",
     photoUrl: pet?.photoUrl || "",
+    listedForMatch: pet?.listedForMatch || false,
+    matchType: pet?.matchType || "both",
+    location: pet?.location || "",
+    latitude: pet?.latitude ?? "",
+    longitude: pet?.longitude ?? "",
   });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -50,6 +55,26 @@ export default function PetForm({ pet }) {
         <div className="field">
           <label htmlFor="notes">Existing conditions or notes <span style={{ fontWeight: 400 }}>(optional)</span></label>
           <input id="notes" type="text" placeholder="Allergies, past surgeries, etc." value={f.notes} onChange={set("notes")} />
+        </div>
+        <div className="match-box">
+          <label className="match-toggle">
+            <input type="checkbox" checked={f.listedForMatch} onChange={(e) => setF({ ...f, listedForMatch: e.target.checked })} />
+            <span><b>List on Find a Match</b><em>Show {f.name || "your pet"} to other owners for breeding or playdates. Every listing is reviewed by our team first.</em></span>
+          </label>
+          {f.listedForMatch && (
+            <>
+              {pet && <div className="match-status">Listing status: <b>{pet.approvalStatus === "approved" ? "Approved & visible" : pet.approvalStatus === "rejected" ? `Rejected${pet.rejectionReason ? ` — ${pet.rejectionReason}` : ""}` : "Pending review"}</b></div>}
+              <div className="field">
+                <label>Looking for</label>
+                <div className="species-row">
+                  {[["breeding", "Breeding"], ["playdate", "Playdate"], ["both", "Both"]].map(([k, v]) => (
+                    <button type="button" key={k} className={`species-pill${f.matchType === k ? " active" : ""}`} onClick={() => setF({ ...f, matchType: k })}>{v}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="field"><label htmlFor="loc">Area / city</label><input id="loc" type="text" placeholder="Gulshan-e-Iqbal, Karachi" value={f.location} onChange={set("location")} /></div>
+            </>
+          )}
         </div>
         <button className="submit" type="submit" disabled={busy}>{busy ? "Saving…" : pet ? "Save changes" : "Save pet profile"}</button>
       </form>

@@ -44,3 +44,8 @@ export const IconEyeOff = (p) => <S {...p}><path d="M3 3l18 18M10.6 6.1A9.7 9.7 
 export const IconHome = (p) => <S {...p}><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10" /></S>;
 export const IconPaw = (p) => <S {...p}><path d="M12 13.5c-3 0-5.5 1.9-5.5 4.3 0 1.2 1.1 1.9 2.3 1.5 1-.3 2-.8 3.2-.8s2.2.5 3.2.8c1.2.4 2.3-.3 2.3-1.5 0-2.4-2.5-4.3-5.5-4.3Z" /><circle cx="5.5" cy="10" r="1.6" /><circle cx="18.5" cy="10" r="1.6" /><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /></S>;
 export const IconExpand = (p) => <S {...p}><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></S>;
+
+export const IconStar = ({ filled = false, color = "var(--coral)", ...p }) => (
+  <S {...p} color={color} fill={filled ? color : "none"}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.1-.9L12 3Z" /></S>
+);
+export const IconWhatsApp = (p) => <S {...p}><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" /><path d="M9 9.2c.2 2.6 2.6 5 5.2 5.3l1-1.3-1.8-.9-.8.6a4 4 0 0 1-1.7-1.7l.6-.8-.9-1.8L9 9.2Z" /></S>;

@@ -2,12 +2,12 @@ import "../../styles/profile.css";
 import BackButton from "@/components/BackButton";
 import SiteHeader from "@/components/SiteHeader";
 import PetForm from "@/components/forms/PetForm";
-import { requireUser } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 
 export const metadata = { title: "Create pet profile — PawPoint" };
 
 export default async function NewPet() {
-  await requireUser();
+  await requireOwner();
   return (
     <div className="pg-profile">
       <SiteHeader variant="logo" />

@@ -14,13 +14,13 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export default async function UsersPage({ searchParams }) {
   await connectDB();
   const q = ((await searchParams).q || "").trim().slice(0, 60);
-  const total = await User.countDocuments({ role: "owner" });
+  const total = await User.countDocuments({ role: "pet_owner" });
 
-  let userFilter = { role: "owner" };
+  let userFilter = { role: "pet_owner" };
   if (q) {
     const re = new RegExp(esc(q), "i");
     const petOwners = await Pet.find({ name: re }).distinct("ownerId");
-    userFilter = { role: "owner", $or: [{ name: re }, { email: re }, { _id: { $in: petOwners } }] };
+    userFilter = { role: "pet_owner", $or: [{ name: re }, { email: re }, { _id: { $in: petOwners } }] };
   }
   const users = await User.find(userFilter).sort({ createdAt: -1 }).limit(100).lean();
   const pets = await Pet.find({ ownerId: { $in: users.map((u) => u._id) } }).lean();

@@ -18,7 +18,7 @@ export default async function Clinics() {
         <div className="back-row"><BackButton fallback="/" /></div>
         <div className="page-top">
           <h1 className="display">Nearby vet clinics</h1>
-          <p>Every clinic here is verified by our team. Open clinics are shown first. Are you a clinic? <Link href="/clinics/register" style={{ color: "var(--teal-dark)", fontWeight: 700 }}>Register yours</Link>.</p>
+          <p>Every clinic here is verified by our team. Open clinics are shown first. Are you a clinic? <Link href="/signup?role=vet" style={{ color: "var(--teal-dark)", fontWeight: 700 }}>Join as a vet</Link>.</p>
         </div>
         <ClinicFinder initial={clinics} />
       </div>

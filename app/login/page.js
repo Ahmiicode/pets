@@ -6,12 +6,13 @@ import SiteHeader from "@/components/SiteHeader";
 import { Suspense } from "react";
 import LoginForm from "@/components/forms/LoginForm";
 import { getSession } from "@/lib/auth";
+import { homeFor } from "@/lib/roles";
 
 export const metadata = { title: "Log in — PawPoint" };
 
 export default async function LoginPage() {
   const s = await getSession();
-  if (s) redirect(s.role === "admin" ? "/admin" : "/dashboard");
+  if (s) redirect(homeFor(s.role));
   return (
     <div className="pg-auth">
       <SiteHeader variant="logo" />

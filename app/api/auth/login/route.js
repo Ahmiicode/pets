@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { ok, fail, readJson, clean } from "@/lib/api";
+import { homeFor } from "@/lib/roles";
 import User from "@/models/User";
 
 export async function POST(req) {
@@ -25,5 +26,5 @@ export async function POST(req) {
   }
 
   await createSession(user);
-  return ok({ redirect: user.role === "admin" ? "/admin" : "/dashboard" });
+  return ok({ redirect: homeFor(user.role) });
 }

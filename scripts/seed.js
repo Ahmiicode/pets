@@ -22,9 +22,9 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@pawpoint.test").toLowerCa
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ChangeMe123!";
 const DEMO_PASSWORD = "demo12345";
 
-async function upsertUser({ name, email, role = "owner", password, createdAt }) {
+async function upsertUser({ name, email, role = "pet_owner", password, createdAt }) {
   let u = await User.findOne({ email });
-  if (!u) u = await User.create({ name, email, role, passwordHash: await bcrypt.hash(password, 12), emailVerified: true, createdAt });
+  if (!u) u = await User.create({ name, email, role, passwordHash: await bcrypt.hash(password, 12), approvalStatus: "approved", emailVerified: true, createdAt });
   return u;
 }
 

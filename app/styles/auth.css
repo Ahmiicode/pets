@@ -32,3 +32,10 @@
 .pg-auth .resend-btn{width:100%; background:#fff; color:var(--ink); border:1.5px solid var(--line); padding:13px; border-radius:11px; font-weight:600; font-size:14px;}
 .pg-auth .resend-btn:not(:disabled):hover{border-color:var(--ink);}
 .pg-auth .resend-btn:disabled{opacity:0.6;}
+
+/* role picker on signup */
+.pg-auth .role-pick{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px;}
+.pg-auth .role-card{display:flex; flex-direction:column; gap:3px; text-align:left; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:14px; color:var(--ink);}
+.pg-auth .role-card b{font-size:13.5px;} .pg-auth .role-card span{font-size:11.5px; color:var(--sub); line-height:1.4;}
+.pg-auth .role-card.active{border-color:var(--teal); background:var(--teal-pale);} .pg-auth .role-card.active b{color:var(--teal-dark);}
+@media (max-width:640px){ .pg-auth .role-pick{grid-template-columns:1fr;} }

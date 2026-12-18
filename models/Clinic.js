@@ -16,6 +16,7 @@ const ClinicSchema = new mongoose.Schema(
     reviewedAt: { type: Date },
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    vetProfileId: { type: mongoose.Schema.Types.ObjectId, ref: "VetProfile", index: true }, // set when this map entry mirrors an approved vet
   },
   { timestamps: true, minimize: false }
 );
