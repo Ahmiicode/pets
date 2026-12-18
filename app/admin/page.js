@@ -58,6 +58,13 @@ export default async function AdminDashboard() {
     ...newPets.map((p) => ({ at: p.createdAt, text: `${p.ownerId?.name || "An owner"} added a new pet profile`, tone: "sky", icon: <IconUserSolo size={15} color="#2F6F8A" sw={2.2} /> })),
   ].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6);
 
+  const allPending = pending.total + pending.vets + pending.shops + pending.pets;
+  const todo = [
+    [pending.vets, "vet", "/admin/vets?status=pending"], [pending.shops, "shop", "/admin/shops?status=pending"],
+    [pending.pets, "pet listing", "/admin/pets?status=pending"], [pending.clinics, "clinic", "/admin/verification?type=clinic"],
+    [pending.vaccinations, "certificate", "/admin/verification?type=certificate"],
+  ].filter(([n]) => n > 0);
+
   const first = admin.name.split(" ")[0];
   const hour = now.getHours();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -76,9 +83,16 @@ export default async function AdminDashboard() {
       <div className="stat-row">
         <div className="stat-card"><div className="lbl">Registered pets</div><div className="num">{nf.format(pets)}</div><div className="delta">{petsWeek ? `↑ ${nf.format(petsWeek)} this week` : "No new this week"}</div></div>
         <div className="stat-card"><div className="lbl">Partner clinics</div><div className="num">{nf.format(clinics)}</div><div className="delta">{clinicsWeek ? `↑ ${clinicsWeek} new` : "Verified clinics"}</div></div>
-        <div className="stat-card"><div className="lbl">Pending verification</div><div className="num">{pending.total}</div><div className="delta" style={{ color: pending.total ? "var(--coral)" : undefined }}>{pending.total ? "Needs review" : "All caught up"}</div></div>
+        <div className="stat-card"><div className="lbl">Pending verification</div><div className="num">{allPending}</div><div className="delta" style={{ color: allPending ? "var(--coral)" : undefined }}>{allPending ? "Needs review" : "All caught up"}</div></div>
         <div className="stat-card"><div className="lbl">AI chats today</div><div className="num">{nf.format(chatsToday)}</div><div className="delta">{chatDelta === null ? "vs yesterday: n/a" : `${chatDelta >= 0 ? "↑" : "↓"} ${Math.abs(chatDelta)}% vs yesterday`}</div></div>
       </div>
+
+      {todo.length > 0 && (
+        <div className="ap-todo">
+          <b>Waiting for your review:</b>
+          {todo.map(([n, label, href]) => <Link key={label} href={href}>{n} {label}{n > 1 ? "s" : ""}</Link>)}
+        </div>
+      )}
 
       <div className="two-col">
         <div className="panel">

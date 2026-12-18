@@ -47,6 +47,11 @@ export default async function Verification({ searchParams }) {
         </div>
       </div>
 
+      <div className="ap-todo">
+        <b>Other approvals:</b>
+        <Link href="/admin/vets">Vets</Link><Link href="/admin/shops">Shops</Link><Link href="/admin/pets">Find a Match pets</Link>
+      </div>
+
       <div className="filter-row">
         <Link className={`filter${!filter ? " active" : ""}`} href="/admin/verification">All &middot; {items.length}</Link>
         <Link className={`filter${filter === "clinic" ? " active" : ""}`} href="/admin/verification?type=clinic">Clinics &middot; {nClinic}</Link>

@@ -139,3 +139,7 @@
   .ap-info{grid-template-columns:1fr;}
 }
 @media (max-width:640px){ .ob-two{grid-template-columns:1fr;} .ob-card{padding:20px;} .dr-strip .dr-card{flex-basis:78vw;} }
+
+.ap-todo{display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card-butter); border:1px solid #EBD9A8; border-radius:14px; padding:12px 16px; margin:0 0 20px; font-size:13px; color:#8A5F1D;}
+.ap-todo a{background:#fff; border:1px solid #EBD9A8; border-radius:999px; padding:5px 12px; font-weight:700; color:var(--ink);}
+.ap-todo a:hover{border-color:var(--coral);}
