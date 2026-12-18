@@ -77,3 +77,23 @@ scripts/seed.js
 - Set `NEXT_PUBLIC_APP_URL` and a strong `JWT_SECRET`; serve over HTTPS (cookies are `secure` in production).
 - There is no rate limiting on login/signup/chat yet — add it before a public launch (the chat endpoint costs money per call).
 - The chatbot is a first-aid triage aid, not veterinary advice; have a vet/legal review of the prompt and disclaimers before launch.
+
+
+## Roles, approvals and messaging
+
+| Role | Signs up at | Lands on | Public after |
+|---|---|---|---|
+| `pet_owner` | `/signup` | `/dashboard` | immediately (approved on signup) |
+| `vet` | `/signup?role=vet` | `/onboarding/vet` | an admin approves the clinic (licence + registration are required) |
+| `shop` | `/signup?role=shop` | `/onboarding/shop` | an admin approves the shop (licence required) |
+| `admin` | `npm run create-admin` | `/admin` | n/a |
+
+- A pending vet/shop can log in and edit their profile, but is never returned by `/vets`, `/shops`, the home strips, the clinic map,
+  `/api/*` or the messaging start route. Public queries filter on `verified: true` inside the database query itself.
+- Approving a vet also mirrors the clinic onto the map (so the AI chatbot's "nearest open clinic" includes it); revoking removes it.
+- Changing a licence/registration document on an approved profile sends it back to pending. Other edits keep it approved.
+- Pets listed on **Find a Match** (`listedForMatch`) start `pending`; editing the listing sends it back to pending.
+- Admin pages: `/admin/vets`, `/admin/shops`, `/admin/pets` (filter by pending/approved/rejected; each row expands to show details and documents).
+- Messaging: `/messages` is the single inbox for everyone. A chat is about a `pet_match`, `vet` or `shop` (`contextType` + `contextRef`).
+  Email addresses and phone numbers are never returned by the messaging APIs; only first names and the profile / pet name.
+- Existing databases: run `npm run migrate-roles` once (renames `owner` to `pet_owner` and marks existing accounts approved).

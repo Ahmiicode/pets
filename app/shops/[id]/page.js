@@ -8,6 +8,7 @@ import Stars from "@/components/directory/Stars";
 import VerifiedBadge from "@/components/directory/VerifiedBadge";
 import WhatsAppButton from "@/components/directory/WhatsAppButton";
 import Reviews from "@/components/directory/Reviews";
+import MessageButton from "@/components/messages/MessageButton";
 import { getCurrentUser } from "@/lib/auth";
 import { getPublic } from "@/lib/directory";
 import { price } from "@/lib/directoryMeta";
@@ -38,6 +39,7 @@ export default async function ShopPage({ params }) {
             <Stars value={shop.rating} count={shop.reviewCount} size={17} />
             <p className="dr-line">{shop.address}</p>
             <div className="dr-actions big">
+              <MessageButton contextType="shop" contextRef={shop.id} toUserId={String(owner?.user)} name={shop.name} loggedIn={Boolean(me)} isOwn={me?.id === String(owner?.user)} />
               <WhatsAppButton number={shop.whatsappNumber} text={`Hi ${shop.name}, I found you on PawPoint.`} />
               {shop.phone && <a className="dr-view" href={`tel:${shop.phone}`}>Call {shop.phone}</a>}
               <a className="dr-view" href={`https://www.openstreetmap.org/?mlat=${shop.lat}&mlon=${shop.lng}#map=16/${shop.lat}/${shop.lng}`} target="_blank" rel="noopener noreferrer">Directions</a>

@@ -35,3 +35,4 @@
   .bn-item.center .bn-lb{margin-top:-2px;}
 }
 @media print{ .cw-fab, .cw-panel, .bn, .bn-spacer{display:none !important;} }
+.bn-ic{position:relative;} .bn-ic .ms-unread{position:absolute; top:-6px; right:-10px;}

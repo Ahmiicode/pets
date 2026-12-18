@@ -49,3 +49,6 @@ export const IconStar = ({ filled = false, color = "var(--coral)", ...p }) => (
   <S {...p} color={color} fill={filled ? color : "none"}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.1-.9L12 3Z" /></S>
 );
 export const IconWhatsApp = (p) => <S {...p}><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" /><path d="M9 9.2c.2 2.6 2.6 5 5.2 5.3l1-1.3-1.8-.9-.8.6a4 4 0 0 1-1.7-1.7l.6-.8-.9-1.8L9 9.2Z" /></S>;
+export const IconStethoscope = (p) => <S {...p}><path d="M6 3v6a4 4 0 0 0 8 0V3" /><path d="M5 3h2M13 3h2" /><path d="M10 13v2a5 5 0 0 0 10 0v-2" /><circle cx="20" cy="11" r="2" /></S>;
+export const IconBag = (p) => <S {...p}><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></S>;
+export const IconMail = (p) => <S {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></S>;

@@ -8,6 +8,7 @@ import Stars from "@/components/directory/Stars";
 import VerifiedBadge from "@/components/directory/VerifiedBadge";
 import WhatsAppButton from "@/components/directory/WhatsAppButton";
 import Reviews from "@/components/directory/Reviews";
+import MessageButton from "@/components/messages/MessageButton";
 import { getCurrentUser } from "@/lib/auth";
 import { getPublic } from "@/lib/directory";
 import { DAY_LABEL, WEEK } from "@/lib/directoryMeta";
@@ -41,6 +42,7 @@ export default async function VetPage({ params }) {
             <p className="dr-line"><b className={vet.open ? "dr-open" : "dr-closed"}>{vet.openLabel}</b> &middot; {vet.opensAt}&ndash;{vet.closesAt}, {open.map((d) => DAY_LABEL[d]).join(", ") || "never"}</p>
             {vet.specialties.length > 0 && <div className="dr-chips">{vet.specialties.map((s) => <span key={s}>{s}</span>)}</div>}
             <div className="dr-actions big">
+              <MessageButton contextType="vet" contextRef={vet.id} toUserId={String(owner?.user)} name={vet.name} loggedIn={Boolean(me)} isOwn={me?.id === String(owner?.user)} />
               <WhatsAppButton number={vet.whatsappNumber} text={`Hi ${vet.name}, I found you on PawPoint.`} />
               {vet.phone && <a className="dr-view" href={`tel:${vet.phone}`}>Call {vet.phone}</a>}
               <a className="dr-view" href={`https://www.openstreetmap.org/?mlat=${vet.lat}&mlon=${vet.lng}#map=16/${vet.lat}/${vet.lng}`} target="_blank" rel="noopener noreferrer">Directions</a>
